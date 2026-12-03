@@ -19,6 +19,7 @@ exports.files = [
 	"CSSImportRule",
 	"CSSNamespaceRule",
 	"CSSFontFaceRule",
+	"CSSPositionTryRule",
 	"CSSHostRule",
 	"CSSStartingStyleRule",
 	"StyleSheet",

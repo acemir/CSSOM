@@ -1823,6 +1823,30 @@ var TESTS = [
 		})()
 	},
 	{
+		input: "@position-try --below { top: anchor(bottom); left: anchor(left); }",
+		result: (function() {
+			var result = {
+				cssRules: [
+					{
+						name: "--below",
+						parentRule: null,
+						style: {
+							0: "top",
+							1: "left",
+							top: "anchor(bottom)",
+							left: "anchor(left)",
+							length: 2
+						}
+					}
+				],
+				parentStyleSheet: null
+			};
+			result.cssRules[0].parentStyleSheet = result;
+			result.cssRules[0].style.parentRule = result.cssRules[0];
+			return result;
+		})()
+	},
+	{
 		// The most extreme, fully‑escaped CSS selector
 		input: "#a\\!\\\"\\#\\$\\%\\&\\'\\(\\)\\*\\+\\,\\.\\/\\:\\;\\<\\=\\>\\?\\@\\[\\]\\^\\`\\{\\}\\~\\|\\ \\\\ { color: red; }",
 		result: (function() {
@@ -3116,6 +3140,40 @@ var CSS_NESTING_TESTS = [
 			return result;
 		})()
 	},
+	{
+		// @position-try can be nested inside a CSSConditionRule without a CSSStyleRule in the parent chain
+		input: "@media screen { @position-try --below { top: anchor(bottom); } }",
+		result: (function() {
+			var result = {
+				cssRules: [
+					{
+						conditionText: "screen",
+						media: {
+							0: "screen",
+							length: 1
+						},
+						cssRules: [
+							{
+								name: "--below",
+								parentRule: null,
+								style: {
+									0: "top",
+									top: "anchor(bottom)",
+									length: 1
+								}
+							}
+						],
+						parentRule: null,
+					}
+				],
+				parentStyleSheet: null
+			};
+			result.cssRules[0].parentStyleSheet = result.cssRules[0].cssRules[0].parentStyleSheet = result;
+			result.cssRules[0].cssRules[0].parentRule = result.cssRules[0];
+			result.cssRules[0].cssRules[0].style.parentRule = result.cssRules[0].cssRules[0];
+			return result;
+		})()
+	},
 ];
 
 var VALIDATION_TESTS = [
@@ -4242,6 +4300,50 @@ var VALIDATION_TESTS = [
 			result.cssRules[0].cssRules[0].cssRules[0].style.parentRule = result.cssRules[0].cssRules[0].cssRules[0].cssRules[0].parentRule = result.cssRules[0].cssRules[0].cssRules[0];
 			result.cssRules[0].cssRules[0].cssRules[0].cssRules[0].style.parentRule = result.cssRules[0].cssRules[0].cssRules[0].cssRules[0];
 			result.cssRules[0].cssRules[0].cssRules[1].style.parentRule = result.cssRules[0].cssRules[0].cssRules[1];
+			return result;
+		})()
+	},
+	{
+		// @position-try CANNOT be nested inside CSSStyleRule
+		input: "a { @position-try --below { top: anchor(bottom); } }",
+		result: (function() {
+			var result = {
+				cssRules: [
+					{
+						selectorText: "a",
+						style: {
+							length: 0
+						},
+						cssRules: [],
+						parentRule: null,
+					}
+				],
+				parentStyleSheet: null
+			};
+			result.cssRules[0].parentStyleSheet = result;
+			result.cssRules[0].style.parentRule = result.cssRules[0];
+			return result;
+		})()
+	},
+	{
+		// Invalid @position-try name: the rule is ignored and the next valid selectors remain
+		input: "@position-try below { top: anchor(bottom); } p {}",
+		result: (function() {
+			var result = {
+				cssRules: [
+					{
+						selectorText: "p",
+						style: {
+							length: 0
+						},
+						cssRules: [],
+						parentRule: null,
+					}
+				],
+				parentStyleSheet: null
+			};
+			result.cssRules[0].parentStyleSheet = result;
+			result.cssRules[0].style.parentRule = result.cssRules[0];
 			return result;
 		})()
 	},
